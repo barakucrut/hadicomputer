@@ -190,8 +190,11 @@ export default async function RootLayout({
   const storeLocale = store.locale || "id";
   const liveCategories = await getLiveCategories(tenant.id);
   const templateId = resolveTemplateId(store.homepageConfig, headerStore.get(TEMPLATE_PREVIEW_HEADER));
-  // Mega menu (Precision & Classic) & dropdown pencarian Precision
-  const menuData = templateId === "precision" || templateId === "classic-retail" ? await getLiveMenuData(tenant.id) : undefined;
+  // Mega menu (Precision, Studio Flagship & Classic) & dropdown pencarian Precision
+  const menuData =
+    templateId === "precision" || templateId === "studio-flagship" || templateId === "classic-retail"
+      ? await getLiveMenuData(tenant.id)
+      : undefined;
 
   const fontFamily = store.fontFamily || "Plus Jakarta Sans";
 
@@ -239,7 +242,7 @@ export default async function RootLayout({
         <StorefrontAnalytics {...seo.analytics} />
         <ThemeLiveSync />
         <StoreProvider store={store}>
-          {templateId === "precision" ? (
+          {templateId === "precision" || templateId === "studio-flagship" ? (
             <PrecisionHeader store={store} categories={liveCategories} menu={menuData} />
           ) : templateId === "gaming-arena" ? (
             <GamingHeader store={store} categories={liveCategories} />
@@ -249,7 +252,7 @@ export default async function RootLayout({
             <Header store={store} categories={liveCategories} menu={menuData} />
           )}
           <main id="main">{children}</main>
-          {templateId === "precision" ? (
+          {templateId === "precision" || templateId === "studio-flagship" ? (
             <PrecisionFooter store={store} categories={liveCategories} />
           ) : templateId === "gaming-arena" ? (
             <GamingFooter store={store} categories={liveCategories} />

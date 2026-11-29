@@ -90,9 +90,16 @@ const COLOR_PRESETS = [
 
 const TEMPLATE_OPTIONS = [
   {
+    id: "studio-flagship",
+    name: "Studio Flagship",
+    badge: "Bento Showcase (Baru)",
+    description: "Gaya flagship store & Bento Grid modern: hero panggung gelap dengan hotspot, kartu produk dengan pilih varian RAM/SSD langsung di beranda, dinding merek resmi, dan siap bilingual ID/EN.",
+    tag: "Premium & Global",
+  },
+  {
     id: "precision",
     name: "Precision",
-    badge: "Spec-Sheet Store (Baru)",
+    badge: "Spec-Sheet Store",
     description: "Bersih & presisi: pencarian besar di depan, hero bento dengan banner berharga coret, indeks kategori, papan harga, dinding logo merek, dan portofolio servis.",
     tag: "Clean & Awesome",
   },
