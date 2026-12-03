@@ -33,33 +33,43 @@ export function NordicHeroSlider({ slides }: { slides: NordicHero[] }) {
       aria-roledescription="carousel"
     >
       <div className={styles.heroCopy}>
-        {slide.eyebrow && (
-          <span className={styles.eyebrow}>{slide.eyebrow}</span>
-        )}
-        <h1>{slide.title}</h1>
-        {slide.description && <p>{slide.description}</p>}
-        {slide.specs.length > 0 &&
-          !slide.specs.every((spec) => slide.description.includes(spec)) && (
-            <ul className={styles.heroSpecs}>
-              {slide.specs.slice(0, 3).map((spec, index) => (
-                <li key={`${index}-${spec}`}>{spec}</li>
-              ))}
-            </ul>
+        <div key={slide.id} className={styles.slideCopy}>
+          {slide.eyebrow && (
+            <span className={styles.eyebrow}>{slide.eyebrow}</span>
           )}
-        {slide.price !== null && (
-          <div className={styles.heroPrice}>
-            {slide.originalPrice !== null && (
-              <del>{rupiah(slide.originalPrice, currency, locale)}</del>
+          <h1>{slide.title}</h1>
+          {slide.description && <p>{slide.description}</p>}
+          {slide.specs.length > 0 &&
+            !slide.specs.every((spec) => slide.description.includes(spec)) && (
+              <ul className={styles.heroSpecs}>
+                {slide.specs.slice(0, 3).map((spec, index) => (
+                  <li key={`${index}-${spec}`}>{spec}</li>
+                ))}
+              </ul>
             )}
-            <strong>{priceLabel(slide.price, currency, locale)}</strong>
-          </div>
-        )}
-        <Link
-          href={slide.href}
-          className={`${styles.primary} bg-brand text-brand-ink`}
+          {slide.price !== null && (
+            <div className={styles.heroPrice}>
+              {slide.originalPrice !== null && (
+                <del>{rupiah(slide.originalPrice, currency, locale)}</del>
+              )}
+              <strong>{priceLabel(slide.price, currency, locale)}</strong>
+            </div>
+          )}
+          <Link
+            href={slide.href}
+            className={`${styles.primary} bg-brand text-brand-ink`}
+          >
+            {slide.cta}
+          </Link>
+        </div>
+        <span
+          className={styles.slideAnnouncement}
+          aria-live="polite"
+          aria-atomic="true"
         >
-          {slide.cta}
-        </Link>
+          {copy.campaign} {slides.indexOf(slide) + 1} / {slides.length}:{" "}
+          {slide.title}
+        </span>
         {slides.length > 1 && (
           <div className={styles.carouselControls}>
             <div
@@ -210,7 +220,10 @@ export function NordicLineup({
           ))}
         </div>
       )}
-      <div className={styles.productGrid}>
+      <div
+        key={category}
+        className={`${styles.productGrid} ${styles.filteredGrid}`}
+      >
         {visible.map((product) => (
           <NordicProductCard key={product.id} product={product} />
         ))}

@@ -5794,3 +5794,59 @@ body[data-template="nordic-workspace"] {
     align-items: center;
   }
 }
+
+/* Nordic shares Precision shell components; keep its motion scoped to this template. */
+body[data-template="nordic-workspace"] .pc-drop {
+  transform-origin: top center;
+  animation: pc-drop 220ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+body[data-template="nordic-workspace"] .pc-fade {
+  animation: pc-fade 180ms ease backwards;
+}
+body[data-template="nordic-workspace"] .pc-mega {
+  animation: pc-drop 260ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  box-shadow: 0 24px 48px -36px #0b0d0c66;
+}
+body[data-template="nordic-workspace"] .pc-rise-children > * {
+  animation: pc-rise 300ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+body[data-template="nordic-workspace"] .pc-rise-children > :nth-child(2) { animation-delay: 35ms; }
+body[data-template="nordic-workspace"] .pc-rise-children > :nth-child(3) { animation-delay: 70ms; }
+body[data-template="nordic-workspace"] .pc-nav-link { position: relative; }
+body[data-template="nordic-workspace"] .pc-nav-link::after {
+  content: "";
+  position: absolute;
+  inset: auto 12px 3px;
+  height: 2px;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+body[data-template="nordic-workspace"] .pc-nav-link:is(:hover, :focus-visible, [aria-current="page"])::after {
+  transform: scaleX(1);
+}
+body[data-template="nordic-workspace"] :is(header, footer) :is(a, button) {
+  transition: color 180ms ease, background-color 180ms ease,
+    border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+body[data-template="nordic-workspace"] .pc-arrow,
+body[data-template="nordic-workspace"] .pc-zoom {
+  transition: transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  body[data-template="nordic-workspace"] a:hover .pc-arrow,
+  body[data-template="nordic-workspace"] button:hover .pc-arrow { transform: translate(2px, -2px); }
+  body[data-template="nordic-workspace"] .pc-shine:hover .pc-zoom { transform: scale(1.03); }
+  body[data-template="nordic-workspace"] footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-template="nordic-workspace"] *,
+  body[data-template="nordic-workspace"] *::before,
+  body[data-template="nordic-workspace"] *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  body[data-template="nordic-workspace"] :is(a, button):hover :is(.pc-arrow, .pc-zoom) { transform: none; }
+}

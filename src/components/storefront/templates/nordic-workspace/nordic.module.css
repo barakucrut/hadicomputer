@@ -66,7 +66,7 @@
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
-.heroCopy > p {
+.slideCopy > p {
   margin-top: 24px;
   max-width: 460px;
   font-size: 16px;
@@ -122,7 +122,7 @@
 .primary:hover {
   opacity: 0.85;
 }
-.heroCopy > .primary {
+.slideCopy > .primary {
   margin-top: 28px;
 }
 .heroVisual {
@@ -659,7 +659,7 @@
     font-size: clamp(28px, 8vw, 32px);
     line-height: 1.15;
   }
-  .heroCopy > p {
+  .slideCopy > p {
     margin-top: 14px;
     font-size: 14px;
     line-height: 1.65;
@@ -793,7 +793,7 @@
   .eyebrow {
     font-size: 11px;
   }
-  .heroCopy > .eyebrow {
+  .slideCopy > .eyebrow {
     margin-bottom: 12px;
   }
   .heroSpecs {
@@ -810,7 +810,7 @@
   .heroPrice del {
     font-size: 13px;
   }
-  .heroCopy > .primary {
+  .slideCopy > .primary {
     margin-top: 20px;
   }
   .sectionHeader .eyebrow {
@@ -968,6 +968,103 @@
     color: inherit;
   }
 }
+/* Motion tokens shared by Nordic interactions; never animate layout dimensions. */
+.root {
+  --nw-quick: 180ms;
+  --nw-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.slideCopy { display: contents; }
+.slideAnnouncement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@keyframes nw-content-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nw-image-in {
+  from { opacity: 0; transform: scale(1.025); }
+  to { opacity: 1; transform: none; }
+}
+.slideCopy > * {
+  animation: nw-content-in 420ms var(--nw-ease) backwards;
+}
+.slideCopy > :nth-child(2) { animation-delay: 40ms; }
+.slideCopy > :nth-child(3) { animation-delay: 80ms; }
+.slideCopy > :nth-child(n + 4) { animation-delay: 120ms; }
+.heroVisual img { animation: nw-image-in 520ms var(--nw-ease) backwards; }
+.filteredGrid > * { animation: nw-content-in 320ms var(--nw-ease) backwards; }
+.filteredGrid > :nth-child(2) { animation-delay: 30ms; }
+.filteredGrid > :nth-child(3) { animation-delay: 60ms; }
+.filteredGrid > :nth-child(4) { animation-delay: 90ms; }
+.root .primary,
+.arrows button,
+.tabs button {
+  transition: transform var(--nw-quick) var(--nw-ease),
+    background-color var(--nw-quick) ease, border-color var(--nw-quick) ease,
+    color var(--nw-quick) ease, opacity var(--nw-quick) ease,
+    box-shadow var(--nw-quick) ease;
+}
+.root .primary:active,
+.arrows button:active,
+.tabs button:active { transform: scale(0.98); }
+.indicators button span {
+  transition: background-color 220ms ease, transform 220ms var(--nw-ease);
+}
+.indicators button[aria-pressed="true"] span { transform: scaleY(1.5); }
+.root .textLink,
+.productLink {
+  transition: color var(--nw-quick) ease, border-color var(--nw-quick) ease,
+    text-decoration-color var(--nw-quick) ease;
+}
+.product,
+.service,
+.tile,
+.needs a,
+.brands a {
+  transition: transform 260ms var(--nw-ease), border-color 220ms ease,
+    box-shadow 260ms ease, color var(--nw-quick) ease;
+}
+.categories a { transition: background-color 220ms ease, color 220ms ease; }
+.categories svg,
+.needs svg,
+.primary svg,
+.textLink svg,
+.arrows svg { transition: transform 220ms var(--nw-ease); }
+.tileImage,
+.serviceImage { overflow: hidden; }
+.tileImage img,
+.serviceImage img { transition: transform 450ms var(--nw-ease); }
+.compareChevron { transition: transform 220ms var(--nw-ease); }
+.comparison[open] .tableScroll { animation: nw-content-in 260ms var(--nw-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .root .primary:hover { transform: translateY(-2px); box-shadow: 0 6px 14px -8px #20232866; }
+  .primary:hover svg,
+  .textLink:hover svg { transform: translateX(2px); }
+  .arrows button:hover { background: #fff; border-color: #202328; }
+  .arrows button:first-child:hover svg { transform: translateX(-2px); }
+  .arrows button:last-child:hover svg { transform: translateX(2px); }
+  .indicators button:hover span { background: var(--red); }
+  .tabs button:not([aria-pressed="true"]):hover { border-color: #89919a; background: #f5f6f7; }
+  .product:hover,
+  .needs a:hover,
+  .brands a:hover { transform: translateY(-3px); }
+  .service:hover,
+  .tile:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -18px #20232866; }
+  .service:hover { border-color: #aab1b9; }
+  .service:hover .serviceImage img,
+  .tile:hover .tileImage img { transform: scale(1.025); }
+  .categories a:hover svg,
+  .needs a:hover svg { transform: translateY(-3px); }
+  .categories a:hover,
+  .needs a:hover,
+  .root .textLink:hover { color: var(--red); }
+}
 @media (prefers-reduced-motion: reduce) {
   .root *,
   .root *::before,
@@ -976,6 +1073,13 @@
     animation: none !important;
     scroll-behavior: auto !important;
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .root :is(a, button, img, svg):hover,
+  .root :is(a, button):active,
+  .product:hover img,
+  .service:hover img,
+  .tile:hover img { transform: none; }
 }
 .hero:not(:has(.heroVisual)) {
   grid-template-columns: 1fr;

@@ -235,3 +235,9 @@ Verifikasi: `npm run typecheck`, 91 tes, dan production build lulus. Dashboard d
 ### Pencarian CMS Merchant — 3 Desember 2026
 
 Dropdown Masuk CMS Merchant di god-mode mendukung pencarian langsung nama atau slug toko tanpa membedakan huruf besar/kecil. Pencarian hanya memakai daftar toko dalam lingkup akses pengguna yang dikembalikan API. Input otomatis fokus saat dibuka, Escape mengembalikan fokus ke tombol, kata kunci direset saat dibuka ulang, dan tersedia pesan hasil kosong. Typecheck dan 91 tes lulus. Pemeriksaan visual browser belum dapat dilakukan karena akses browser lokal dinonaktifkan di pengaturan Work.
+
+### Animasi Nordic Workspace — 3 Desember 2026
+
+Interaksi Nordic memakai transisi ringan: CTA hover/press, indikator dan panah slider, masuknya teks serta gambar kampanye setiap pergantian slide, kartu produk hasil filter bertahap, kategori/kebutuhan/merek, tautan, gambar layanan/banner, serta disclosure perbandingan. Kontrol slider tetap terpasang agar fokus keyboard tidak hilang saat slide berubah; perubahan slide diumumkan lewat live region. Header Precision yang dipakai Nordic kini mendapat animasi scoped untuk mega menu, sheet mobile, dropdown pencarian, garis navigasi, dan panah tanpa mengubah template lain.
+
+Gerakan hover baru dibatasi ke mouse/pointer fine; reduced motion mematikan animasi dan transisi termasuk shell. Durasi singkat 180–520 ms, tanpa autoplay tambahan atau dependensi animasi. Typecheck, 91 tes, dan production build lulus. Pemeriksaan visual mobile/desktop belum dapat dilakukan karena akses browser lokal dinonaktifkan di pengaturan Work.
