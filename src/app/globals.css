@@ -5771,3 +5771,9 @@ body[data-template="precision"] .pc-topline:hover::before { transform: scaleX(1)
   .cl-mega-featured img,
   .cl-mega-service strong svg { transition: none; }
 }
+
+/* Nordic Workspace shares the tested Precision navigation and CMS typography. */
+body[data-template="nordic-workspace"] {
+  --pc-display: var(--font), sans-serif;
+  --pc-mono: var(--font), sans-serif;
+}

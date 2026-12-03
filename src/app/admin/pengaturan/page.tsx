@@ -90,6 +90,13 @@ const COLOR_PRESETS = [
 
 const TEMPLATE_OPTIONS = [
   {
+    id: "nordic-workspace",
+    name: "Nordic Workspace",
+    badge: "Modern Product Showroom",
+    description: "Etalase premium yang lapang: sorotan produk besar, kategori ringkas, koleksi dengan filter dan perbandingan spesifikasi, serta layanan dan konsultasi personal. Mengikuti warna dan konten CMS toko.",
+    tag: "Modern & Premium",
+  },
+  {
     id: "studio-flagship",
     name: "Studio Flagship",
     badge: "Bento Showcase (Baru)",
@@ -491,6 +498,12 @@ export default function AdminSettingsPage() {
                       className={`admin-choice-card ${isSelected ? "is-active" : ""}`}
                       role="button"
                       tabIndex={0}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          event.currentTarget.click();
+                        }
+                      }}
                       aria-pressed={isSelected}
                     >
                       <div className="flex flex-col gap-1.5 pr-8">

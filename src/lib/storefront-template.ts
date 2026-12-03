@@ -1,6 +1,6 @@
 import type { HomepageConfig } from "./types";
 
-export const STOREFRONT_TEMPLATES = ["classic-retail", "minimalist-boutique", "gaming-arena", "precision", "studio-flagship"] as const;
+export const STOREFRONT_TEMPLATES = ["classic-retail", "minimalist-boutique", "gaming-arena", "precision", "studio-flagship", "nordic-workspace"] as const;
 export type StorefrontTemplateId = (typeof STOREFRONT_TEMPLATES)[number];
 
 /** Request header set by middleware when a `?template=` preview param is present. */

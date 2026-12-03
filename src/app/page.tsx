@@ -16,6 +16,7 @@ import {
   GamingArenaHome,
   PrecisionHome,
   StudioFlagshipHome,
+  NordicWorkspaceHome,
 } from "@/components/storefront/templates";
 
 export const dynamic = "force-dynamic";
@@ -54,6 +55,11 @@ export default async function HomePage({
     services: liveServices,
     testimonials,
   };
+
+  if (templateId === "nordic-workspace") {
+    const brands = await getLiveBrands(tenant.id);
+    return <NordicWorkspaceHome {...templateProps} brands={brands} />;
+  }
 
   if (templateId === "studio-flagship") {
     const [brands, profile] = await Promise.all([getLiveBrands(tenant.id), getLiveStoreProfile(tenant.id)]);

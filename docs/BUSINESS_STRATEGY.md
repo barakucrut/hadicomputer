@@ -207,3 +207,13 @@ Mengirim broadcast massal di WhatsApp memiliki risiko tinggi pemblokiran nomor (
 * **Persiapan deploy (21 Nov 2026):** panduan `docs/DEPLOYMENT.md` siap. Data yang dipindah ±50 MB: kode ±25 MB (git), 521 foto upload 23 MB (rsync + checksum, 259 dirujuk DB, 0 hilang), database ±3 MB (4 toko: Bitcom 250 produk/5 banner, Hadi/Ijen/Expocomp masing-masing 22 produk/3 banner). Deploy pertama = salinan persis data lokal; setelah live hanya kode + SQL schema.
 * **Roadmap penjualan:** Fase 0 peran CMO & tim ✅ → Fase 1 tahap penjualan (Prospek/Penawaran/Closing/Ditolak) + kontrak & status langganan otomatis → Fase 2 mesin komisi + pencairan → Fase 3 pengingat kontrak habis & penawaran macet.
 * **Berikutnya:** plan gating, secret production wajib dari env, laporan ROI v1, onboarding toko < 30 menit (demo Bitcom), komisi marketing per tenant berbayar (tautkan ke Transaksi).
+
+### Nordic Workspace — 3 Desember 2026
+
+Template keenam `nordic-workspace` tersedia di CMS Pengaturan → Tampilan dan dapat ditinjau melalui `?template=nordic-workspace`. Arah visual mengikuti pilihan pengguna terhadap NZXT, dengan hero dua kolom, foto perangkat besar, permukaan terang, serta tipografi dan warna mengikuti pengaturan toko. Hero berasal dari banner CMS atau produk tenant bila banner belum tersedia. Katalog kosong menampilkan ajakan konsultasi tanpa produk contoh tambahan.
+
+Navigasi, pencarian langsung, footer, gambar, analitik WhatsApp, dan elemen testimoni memakai komponen Rigspace yang ada. Koleksi mendukung filter kategori dan ringkasan perbandingan harga, spesifikasi, serta ketersediaan. Promo hanya memakai diskon valid. Kategori, kebutuhan, produk terbaru, PC, layanan, testimoni, dan lokasi mengikuti data serta saklar bagian beranda di CMS. Bahasa Indonesia/Inggris dan mata uang toko tetap didukung.
+
+Verifikasi mencakup typecheck, tes model pemilihan hero/produk (data kosong, varian, harga kontak, banner tile, diskon), serta production build. Pemeriksaan visual memakai data tenant lokal Hadi Computer dan Plaza Bitcom.
+
+Seluruh 83 tes lulus. Beranda diperiksa pada lebar 320, 375, 768, dan 1440 px, termasuk judul produk panjang, tanpa overflow halaman. Filter kategori, ringkasan perbandingan, menu mobile, saran pencarian, keyboard carousel, serta tautan detail produk dicoba di browser. Preview tenant lokal tersedia di `http://plazabitcom.localhost:3000/?template=nordic-workspace`; pilihan template permanen mengikuti penyimpanan pengaturan CMS toko. Screenshot desktop dan mobile disimpan di `docs/screenshots/nordic-workspace-*.png`.
