@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Clock, MapPin } from "lucide-react";
 import type { StorefrontTemplateProps } from "../../types";
 import { CategoryIcon } from "../precision/category-icon";
+import { CategoryIcon as NeedIcon } from "@/components/ui";
 import { prettyCategoryName, isGenericBrand } from "../precision/model";
 import { SafeImage } from "@/components/safe-image";
 import { WhatsAppButton } from "@/components/whatsapp-button";
@@ -175,7 +176,7 @@ export function NordicWorkspaceHome({
                 href={`/katalog?kebutuhan=${encodeURIComponent(need.slug)}`}
                 key={need.id}
               >
-                <CategoryIcon name={need.name} stored={need.icon} size={30} />
+                <NeedIcon name={need.icon || need.slug} size={30} />
                 <h3>{need.name}</h3>
                 {need.description && <p>{need.description}</p>}
               </Link>
@@ -261,7 +262,9 @@ export function NordicWorkspaceHome({
                   key={banner.id}
                 >
                   {banner.image && (
-                    <div className={styles.tileImage}>
+                    <div
+                      className={`${styles.tileImage} ${banner.style === "studio" ? styles.studioTile : ""}`}
+                    >
                       <SafeImage
                         src={banner.image}
                         alt={banner.title}

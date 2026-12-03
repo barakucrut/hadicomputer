@@ -624,6 +624,12 @@
   max-width: 520px;
   color: #59616b;
 }
+
+.categoryFilter,
+.comparisonHint,
+.compareChevron {
+  display: none;
+}
 @media (max-width: 1023px) {
   .heroCopy {
     padding: 40px 28px;
@@ -647,64 +653,73 @@
     flex-direction: column;
   }
   .heroCopy {
-    padding: 36px 20px 24px;
+    padding: 26px 20px 20px;
   }
   .hero h1 {
-    font-size: 36px;
+    font-size: clamp(28px, 8vw, 32px);
+    line-height: 1.15;
   }
   .heroCopy > p {
-    margin-top: 18px;
+    margin-top: 14px;
+    font-size: 14px;
+    line-height: 1.65;
   }
   .heroVisual {
     order: -1;
-    min-height: 240px;
-    height: 260px;
+    height: 220px;
+    min-height: 220px;
   }
   .heroVisual img {
-    padding: 28px;
+    padding: 20px;
   }
   .photoVisual img {
     padding: 0;
   }
   .carouselControls {
-    margin-top: 20px;
+    margin-top: 14px;
   }
   .section {
     padding: 44px 20px;
+    padding-block: 32px;
   }
   .categorySection {
-    padding-bottom: 12px;
+    padding-bottom: 8px;
   }
   .sectionHeader {
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
-    margin-bottom: 24px;
+    gap: 6px;
+    margin-bottom: 20px;
   }
   .sectionHeader h2,
   .visit h2 {
-    font-size: 29px;
+    font-size: 26px;
+    line-height: 1.25;
   }
   .categories {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .categories a {
-    font-size: 13px;
-    padding: 20px 6px;
     overflow-wrap: anywhere;
+    min-width: 0;
+    padding: 16px 6px;
+    gap: 10px;
+    font-size: 12px;
+    line-height: 1.5;
   }
   .tabs {
     flex-wrap: nowrap;
     overflow-x: auto;
     padding: 5px 5px 12px;
     margin: -5px -5px 20px;
+    display: none;
   }
   .tabs button {
     flex-shrink: 0;
     padding-inline: 16px;
   }
   .productGrid {
-    gap: 28px 16px;
+    gap: 24px 14px;
   }
   .productVisual img {
     padding: 26px 12px 12px;
@@ -716,16 +731,19 @@
     padding: 2px 5px;
   }
   .productInfo {
-    padding-top: 16px;
+    padding-top: 12px;
   }
   .productInfo h3 {
-    font-size: 15px;
+    font-size: 14px;
+    line-height: 1.5;
   }
   .productBrand {
     font-size: 11px;
+    margin-bottom: 5px;
   }
   .summary {
     font-size: 13px;
+    margin-top: 8px !important;
   }
   .productPrice strong {
     font-size: 16px;
@@ -736,16 +754,20 @@
   }
   .productLink {
     font-size: 13px;
+    margin-top: 6px;
   }
   .needs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    gap: 14px;
   }
   .needs h3 {
-    font-size: 19px;
+    margin-top: 14px;
+    font-size: 17px;
   }
   .needs p {
-    font-size: 14px;
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.65;
   }
   .tileGrid,
   .services,
@@ -756,16 +778,194 @@
   }
   .tile > div:last-child,
   .service > div:last-child {
-    padding: 24px;
+    padding: 20px;
   }
   .brands {
-    gap: 24px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    padding-block: 24px;
   }
   .consultation {
     padding: 56px 20px;
+    padding-block: 40px;
   }
   .eyebrow {
     font-size: 11px;
+  }
+  .heroCopy > .eyebrow {
+    margin-bottom: 12px;
+  }
+  .heroSpecs {
+    gap: 8px 14px;
+    margin-top: 14px;
+  }
+  .heroPrice {
+    margin-top: 18px;
+    gap: 4px 12px;
+  }
+  .heroPrice strong {
+    font-size: 23px;
+  }
+  .heroPrice del {
+    font-size: 13px;
+  }
+  .heroCopy > .primary {
+    margin-top: 20px;
+  }
+  .sectionHeader .eyebrow {
+    margin-bottom: 10px;
+  }
+  .sectionDescription {
+    font-size: 14px;
+    line-height: 1.65;
+    margin-bottom: 20px !important;
+  }
+  .categoryFilter {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .categoryFilter label {
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .categorySelect {
+    flex: 1;
+    min-width: 0;
+  }
+  .categorySelect select {
+    min-height: 46px;
+    width: 100%;
+    font-size: 16px;
+    border-radius: 5px;
+    background: #fff;
+    padding-left: 12px;
+  }
+  .redundantSummary {
+    display: none;
+  }
+  .productPrice {
+    padding-top: 12px;
+  }
+  .comparison {
+    margin-top: 24px;
+  }
+  .comparison summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 16px;
+    min-height: 52px;
+    font-size: 14px;
+    list-style: none;
+  }
+  .comparison summary::-webkit-details-marker {
+    display: none;
+  }
+  .compareChevron {
+    display: block;
+    flex-shrink: 0;
+  }
+  .comparison[open] .compareChevron {
+    transform: rotate(180deg);
+  }
+  .comparison > p {
+    display: none;
+  }
+  .comparisonHint {
+    display: block;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #59616b;
+    margin-bottom: 16px;
+  }
+  .tableScroll {
+    position: relative;
+  }
+  .tableScroll table {
+    min-width: 850px;
+    table-layout: fixed;
+    font-size: 13px;
+  }
+  .tableScroll th,
+  .tableScroll td {
+    padding: 14px 12px;
+    overflow-wrap: anywhere;
+  }
+  .tableScroll tr > :first-child {
+    position: sticky;
+    left: 0;
+    width: 128px;
+    min-width: 128px;
+    font-size: 12px;
+    overflow-wrap: normal;
+    background: #f5f6f7;
+    z-index: 1;
+  }
+  .needs a {
+    padding-block: 20px 12px;
+  }
+  .needs svg {
+    width: 26px;
+    height: 26px;
+  }
+  .brands a {
+    min-width: 0;
+    justify-content: center;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .brandImage {
+    width: 100%;
+    max-width: 100px;
+    height: 44px;
+  }
+  .tile h2,
+  .service h3 {
+    font-size: 23px;
+  }
+  .tile p,
+  .service p,
+  .visit p {
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .studioTile {
+    background: #0b0d0c;
+  }
+  .studioTile img {
+    object-fit: contain;
+    padding: 16px;
+  }
+  .visit {
+    gap: 20px;
+  }
+  .visitInfo p {
+    margin-bottom: 14px;
+    color: #59616b;
+  }
+  .visit .textLink {
+    margin-top: 10px;
+  }
+  .visit > div:first-child > p {
+    margin-top: 14px;
+  }
+  .consultation p {
+    font-size: 14px;
+    margin-block: 16px 24px;
+    color: var(--brand-2-ink);
+  }
+  .consultation .primary {
+    width: 100%;
+    max-width: 335px;
+    white-space: normal;
+  }
+  .primary svg {
+    color: inherit;
   }
 }
 @media (prefers-reduced-motion: reduce) {

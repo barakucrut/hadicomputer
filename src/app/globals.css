@@ -5777,3 +5777,20 @@ body[data-template="nordic-workspace"] {
   --pc-display: var(--font), sans-serif;
   --pc-mono: var(--font), sans-serif;
 }
+
+@media (max-width: 767px) {
+  body[data-template="nordic-workspace"] header button[aria-label="Cari produk"],
+  body[data-template="nordic-workspace"] header button[aria-label="Buka menu"],
+  body[data-template="nordic-workspace"] header button[aria-label="Tutup menu"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  body[data-template="nordic-workspace"] footer .container {
+    row-gap: 28px;
+  }
+  body[data-template="nordic-workspace"] footer a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}

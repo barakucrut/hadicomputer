@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { Select } from "@/components/ui/select";
 import { SafeImage } from "@/components/safe-image";
 import { useStoreSettings } from "@/components/store-context";
 import {
@@ -135,7 +136,13 @@ export function NordicProductCard({ product }: { product: Product }) {
           <span className={styles.productBrand}>{product.brand}</span>
         )}
         <h3 title={product.name}>{product.name}</h3>
-        {product.summary && <p className={styles.summary}>{product.summary}</p>}
+        {product.summary && (
+          <p
+            className={`${styles.summary} ${product.summary.trim() === product.name.trim() ? styles.redundantSummary : ""}`}
+          >
+            {product.summary}
+          </p>
+        )}
         <div className={styles.productPrice}>
           {discount && (
             <del>{rupiah(discount.originalPrice, currency, locale)}</del>
@@ -173,6 +180,24 @@ export function NordicLineup({
   return (
     <>
       {available.length > 1 && (
+        <div className={styles.categoryFilter}>
+          <label htmlFor="nordic-category">{copy.categoryLabel}</label>
+          <Select
+            id="nordic-category"
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+            wrapperClassName={styles.categorySelect}
+          >
+            <option value="">{copy.all}</option>
+            {available.map((item) => (
+              <option key={item.value} value={item.value}>
+                {item.name}
+              </option>
+            ))}
+          </Select>
+        </div>
+      )}
+      {available.length > 1 && (
         <div className={styles.tabs} role="group" aria-label={copy.categories}>
           {[{ name: copy.all, value: "" }, ...available].map((item) => (
             <button
@@ -192,13 +217,24 @@ export function NordicLineup({
       </div>
       {visible.length > 1 && (
         <details className={styles.comparison}>
-          <summary>{copy.compare}</summary>
+          <summary>
+            {copy.compare}
+            <ChevronDown
+              className={styles.compareChevron}
+              size={18}
+              aria-hidden
+            />
+          </summary>
           <p>{copy.compareBody}</p>
+          <span id="nordic-compare-hint" className={styles.comparisonHint}>
+            {copy.compareHint}
+          </span>
           <div
             className={styles.tableScroll}
             tabIndex={0}
             role="region"
             aria-label={copy.compare}
+            aria-describedby="nordic-compare-hint"
           >
             <table>
               <thead>
