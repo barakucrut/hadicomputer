@@ -10,3 +10,6 @@ test-results/
 
 # Backup original dari scripts/optimize-uploads.ts
 .upload-backups/
+
+# Sesi WhatsApp Sales privat (jangan berbagi dengan aplikasi lain)
+.sales-auth/

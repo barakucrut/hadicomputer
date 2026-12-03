@@ -313,3 +313,66 @@ Audit membaca semua referensi gambar pada database, termasuk draft, arsip, soft 
 Kandidat tinjau berumur minimal 7 hari dan belum ditemukan referensinya oleh audit. Audit ini membaca data tanpa menghapus file atau merchant. Duplikat memakai SHA-256 untuk file berukuran sama; estimasi deduplikasi dapat bertumpang tindih dengan kategori lain. Ukuran folder adalah ukuran logis file reguler, dengan symlink di dalam folder dilewati. Symlink root `public/uploads` ke penyimpanan persisten didukung. File yang dirujuk beberapa merchant dihitung satu kali secara global; total referensi per merchant bisa tumpang tindih. Folder besar seperti `node_modules` dan `.next` dipindai hanya saat audit manual, bukan setiap refresh dashboard.
 
 Audit memerlukan checkout sumber lengkap sesuai panduan deploy ini. Pembacaan filesystem dilakukan saat runtime dan dikecualikan dari tracing bundler agar upload, cache, serta dependencies tidak ikut disalin sebagai aset route. Cache laporan dan single-flight audit berlaku per proses; cache direset saat restart. Untuk menyimpan hasil lintas restart, unduh JSON atau simpan output CLI ke direktori laporan internal yang di-backup.
+
+## 9. Sales Workspace fase 1–2 (Baileys)
+
+Kode berada di `/var/www/rigspace`. Dashboard Next.js dan worker WhatsApp merupakan dua proses PM2 terpisah; worker tidak dijalankan dari `instrumentation.ts`. Paket `tsx` adalah dependensi runtime untuk worker ESM. Baileys dipin ke `7.0.0-rc13`, mengikuti versi lockfile engine `ai-chat-aminesapps` yang dijadikan referensi. Tidak ada sesi/kredensial aplikasi lama yang disalin.
+
+**Sebelum menjalankan kode baru**, backup database dan upload, lalu baca dan terapkan SQL penambahan tabel:
+
+```bash
+cd /var/www/rigspace
+# Setelah git pull --ff-only origin main dan backup sesuai Bagian 6:
+cat docs/deploy/sql/2026-12-03-01-sales-foundation.sql
+npx prisma db execute --file docs/deploy/sql/2026-12-03-01-sales-foundation.sql
+npm ci
+npm run build
+```
+
+SQL hanya dijalankan sekali pada database yang belum memiliki tabel `sales_*`. Jika tabel sudah ada, gunakan `migrate diff` terhadap database server sesuai Bagian 6; jangan menjalankan ulang seluruh CREATE TABLE. Jangan menjalankan seed atau mengimpor database lokal ke produksi.
+
+Buat direktori sesi di luar web root, sebagai user OS yang menjalankan PM2 (mis. `jember`):
+
+```bash
+sudo install -d -m 700 -o "$(id -un)" -g "$(id -gn)" /var/lib/rigspace/sales-auth
+```
+
+Tambahkan ke `.env` produksi:
+
+```dotenv
+SALES_WORKER_ENABLED=1
+SALES_AUTH_DIR=/var/lib/rigspace/sales-auth
+```
+
+| Variabel | Keterangan |
+|---|---|
+| `SALES_WORKER_ENABLED` | `1` mengizinkan proses worker mulai. Default selain `1` menolak startup; ini tidak membuka mode pengiriman live. |
+| `SALES_AUTH_DIR` | Direktori privat persisten untuk sesi per profil, default development `.sales-auth`. Wajib terpisah dari sesi aplikasi lain dan di luar `public`. |
+
+Jalankan satu instance worker saja:
+
+```bash
+cd /var/www/rigspace
+pm2 restart rigspace --update-env
+# Pertama kali:
+pm2 start npm --name rigspace-sales -- run sales:worker
+pm2 save
+pm2 logs rigspace-sales --lines 50 --nostream
+# Pada deploy berikutnya, gunakan pm2 restart rigspace-sales --update-env.
+```
+
+Lease database mencegah dua worker aktif, heartbeat kedaluwarsa setelah 30 detik. Jangan memakai PM2 cluster untuk worker. Worker mengambil permintaan koneksi dan pesan dari database; tidak membuka port HTTP tambahan. QR hanya tersedia kepada pemilik sesi atau Superadmin, memiliki masa berlaku, dan tidak disimpan di file publik. Sesi otomatis dipulihkan bila `desiredOnline` masih aktif. Putuskan menutup socket serta membatalkan antrean, tetapi mempertahankan sesi; untuk mencabut perangkat sepenuhnya, gunakan Perangkat tertaut di WhatsApp. Sesi logged-out dipindahkan ke direktori privat berakhiran `.logged-out-*` untuk mengizinkan pairing ulang; kelola retensi backup sesi tersebut secara manual.
+
+Di `/god-mode/sales`:
+
+1. Pilih WhatsApp & Pengaturan, simpan nama/gaya bahasa/panduan produk dan harga. Superadmin dapat membuat profil untuk akun tim aktif; CMO memantau profil tim tanpa mengendalikan nomornya.
+2. Tambahkan nomor penguji yang memang bersedia menerima pengujian. Skenario penguji terpisah dari panduan marketing.
+3. Tambah prospek dengan nomor yang sama, tandai Prospek pengujian, lalu hubungkan WhatsApp dan pindai QR dari ponsel marketing.
+4. Buka inbox dan kirim teks manual. Semua pengiriman, termasuk dari Superadmin, diperiksa ulang oleh API dan worker: test-only, allowlist per profil, pemilik aktif, prospek uji, tidak ditolak/STOP, dan sesi terhubung. Tidak ada AI, blast, follow-up otomatis, atau pembuatan tenant otomatis pada fase ini.
+5. Uji STOP, Hentikan Percakapan, jeda seluruh profil, pencabutan nomor uji, dan reconnect. UI memperbarui inbox/status setiap 4 detik saat tab terlihat.
+
+Pesan antre lebih dari 2 menit gagal dan perlu ditinjau; tidak dikirim diam-diam setelah koneksi pulih lama. `SENDING` saat restart berubah menjadi `UNKNOWN`, tanpa pengiriman ulang otomatis. Timeout setelah diserahkan ke WhatsApp juga berstatus belum pasti: periksa WhatsApp sebelum membuat pesan baru. ID request yang sama bersifat idempoten. Tombol stop membatalkan pesan antre, tetapi tidak menarik pesan yang sudah diteruskan ke WhatsApp. `SENT` berarti diteruskan ke WhatsApp; `DELIVERED`/`READ` mengikuti receipt bila tersedia. Fase ini tidak menyediakan impor riwayat lama, unggahan media, atau pengiriman pesan suara; pesan nonteks ditandai agar dibuka di WhatsApp.
+
+Backup **database + direktori sesi** diperlukan untuk pemulihan sales. Sesi berisi kredensial WhatsApp: batasi akses pemilik, jangan commit, jangan tampilkan dalam audit file publik, dan simpan backup secara privat. Retry payload pesan keluar tersimpan di database untuk mendukung permintaan dekripsi ulang maksimal 24 jam; transkrip dipertahankan, tidak ada penghapusan otomatis data sales.
+
+Verifikasi pengembang: `npm test` untuk logika murni; `npm run test:sales-api` hanya terhadap API/database lokal dengan worker dihentikan. Tes integrasi membuat dan membersihkan fixture-nya sendiri, memakai transport palsu, dan tidak menghubungi WhatsApp. `SALES_WORKER_ENABLED=1 npm run sales:worker -- --once` menjalankan satu siklus worker; lakukan hanya saat tidak ada permintaan koneksi/pesan nyata yang menunggu.

@@ -11,7 +11,7 @@ import {
 } from "../src/lib/platform-access";
 import { parseTeamMemberInput } from "../src/lib/platform-team";
 
-test("marketing hanya boleh membuka dashboard, tenant & design guide", () => {
+test("marketing hanya boleh membuka dashboard, tenant & sales", () => {
   assert.equal(canAccessGodPath("MARKETING", "/god-mode"), true);
   assert.equal(canAccessGodPath("MARKETING", "/god-mode/tenants"), true);
   assert.equal(canAccessGodPath("MARKETING", "/god-mode/tenants/abc"), true);
@@ -19,7 +19,7 @@ test("marketing hanya boleh membuka dashboard, tenant & design guide", () => {
   assert.equal(canAccessGodPath("MARKETING", "/god-mode/team"), false);
   assert.equal(canAccessGodPath("MARKETING", "/god-mode/tenantsx"), false);
   assert.equal(canAccessGodPath("SUPERADMIN", "/god-mode/transactions"), true);
-  assert.deepEqual(godNavFor("MARKETING").map((n) => n.icon), ["dashboard", "tenants"]);
+  assert.deepEqual(godNavFor("MARKETING").map((n) => n.icon), ["dashboard", "tenants", "sales"]);
   assert.equal(canAccessGodPath("MARKETING", "/god-mode/styleguide"), false);
   assert.ok(godNavFor("SUPERADMIN").some((n) => n.icon === "team"));
 });
@@ -186,7 +186,7 @@ test("peran CMO: akses halaman & field sama seperti marketing, struktur tim vali
   assert.equal(canAccessGodPath("CMO", "/god-mode/tenants"), true);
   assert.equal(canAccessGodPath("CMO", "/god-mode/team"), false);
   assert.equal(canAccessGodPath("CMO", "/god-mode/transactions"), false);
-  assert.deepEqual(godNavFor("CMO").map((n) => n.href), ["/god-mode", "/god-mode/tenants", "/god-mode/permintaan-demo"]);
+  assert.deepEqual(godNavFor("CMO").map((n) => n.href), ["/god-mode", "/god-mode/tenants", "/god-mode/permintaan-demo", "/god-mode/sales"]);
   assert.equal(canAccessGodPath("MARKETING", "/god-mode/permintaan-demo"), false);
 
   const cmo = pickTenantUpdate("CMO", { name: "Toko A", plan: "ENTERPRISE", status: "ACTIVE", acquiredById: "x" });

@@ -52,6 +52,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 | Validasi SEO/analitik | `src/lib/store-seo.ts` | |
 | Komponen UI admin | `src/components/admin/ui/*`, `src/components/ui/*` | lihat Bagian 9 |
 | Testimoni pelanggan | `src/lib/testimonials.ts`, `src/components/testimonials-section.tsx`, `/admin/testimoni`, `/testimoni` | input manual admin (tanpa API Google); validasi `validateTestimonial()`, urutan beranda `selectHomeTestimonials()` (maks. 6, unggulan dulu); foto hanya `/uploads`; tampil di semua template via saklar `sections.testimonials`; link "ulasan Google" = `TenantSetting.googleReviewUrl`. **Dilarang** mengisi testimoni karangan untuk toko nyata |
+| Sales fase 1–2 | `/god-mode/sales`, `src/lib/sales/*`, `scripts/sales-worker.mts` | Prospek dan inbox platform; lingkup memakai pemilik profil, bukan tenant. Worker Baileys terpisah dari Next.js; sesi privat tidak pernah dipakai bersama aplikasi lain. |
 | Server & Storage | `/god-mode/server`, `src/lib/server-monitor/*`, `src/instrumentation.ts` | Superadmin saja. Metrik mesin/proses/database dan audit media baca-saja. Riwayat disimpan di RAM maksimal 24 jam per proses. Saat menambah field/model penyimpan gambar, tambahkan pemeriksaan referensinya di `storage-audit.ts`, termasuk draft dan soft delete. File kode, Starter Pack, dan manifest rollback diperhitungkan sebelum klasifikasi kandidat. |
 
 ---
@@ -259,3 +260,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Setelah live: **jangan menimpa database/foto server dengan data lokal** — hanya kode + SQL schema yang sudah dibaca (`migrate diff` terhadap DB server), selalu didahului backup.
 - `node_modules` & `.next` tidak pernah dikirim; `npm ci` + `npm run build` di server (`sharp`/Prisma butuh binary Linux). `NEXT_PUBLIC_*` ditanam saat build.
 - Reverse proxy wajib meneruskan `Host`/`X-Forwarded-Host`/`X-Forwarded-Proto` (resolver toko & URL SEO membaca header ini) dan mengizinkan body upload ≥ 16 MB.
+
+## 12. Sales Workspace & Worker WhatsApp
+
+- Semua API `/api/god-mode/sales/*` memakai `authorizePlatform(ALL_PLATFORM_ROLES)`, kecuali membuat profil tim (Superadmin). Lingkup prospek/profil wajib dari `visibleOwnerKeys(session)` melalui `scopedLead`/`scopedProfile`: Marketing sendiri, CMO sendiri + tim, Superadmin semua. CMO hanya memantau sesi anggota; kontrol/QR/pengiriman hanya pemilik atau Superadmin. Jangan mengembalikan `retryPayload`, token lease, atau kredensial Baileys dari API.
+- Fase 1–2 **test-only** di API dan worker: penerima wajib prospek uji + terdaftar di allowlist profil, pemilik aktif, tidak STOP/ditolak, profil tidak dijeda. `testOnly` tidak dapat diubah melalui UI/API. Skenario penguji disimpan terpisah dari panduan marketing dan tidak boleh masuk konteks AI pada fase berikutnya. Tidak ada AI/autofollow-up/broadcast aktif pada fase ini.
+- Profil memakai `ownerKey = PlatformUser.id`; `__platform_env__` khusus sesi Superadmin env yang sah. Prospek unik menurut nomor yang dinormalisasi; hanya Superadmin memindahkan penanggung jawab. Nomor prospek yang sudah punya pesan tidak dapat diubah. Riwayat ikut prospek saat dipindahkan, tetapi pengiriman baru memakai nomor pemilik baru.
+- Worker `npm run sales:worker` membutuhkan `SALES_WORKER_ENABLED=1`, satu instance dan lease database. Sesi di `.sales-auth` / `SALES_AUTH_DIR` privat di luar public. Jangan menyalin kredensial engine aplikasi lama. Tidak menjalankan worker dari route/instrumentation. File `.mts` diperlukan untuk Baileys ESM.
+- Pesan keluar: ID klien idempoten, claim QUEUED→SENDING atomik, periksa ulang izin setelah lookup nomor, antre >2 menit gagal. SENDING saat restart / hasil socket tidak pasti → UNKNOWN tanpa retry otomatis. Receipt READ tidak boleh mundur. Stop/pause/cabut izin membatalkan antrean, tidak menarik pesan yang sudah diteruskan.
+- Verifikasi tambahan: `npm run test:sales-api` memakai database/API **lokal**, worker dihentikan, fixture otomatis dibersihkan, transport palsu (tanpa pesan sungguhan). QR/reconnect/pengiriman perangkat nyata harus diuji dengan nomor penguji yang ditunjuk pengguna.

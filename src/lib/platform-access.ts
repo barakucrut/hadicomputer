@@ -35,7 +35,7 @@ export function isSalesRole(role: PlatformRole): boolean {
 }
 
 /** Halaman god-mode yang boleh dibuka marketing & CMO (prefix). Lainnya hanya superadmin. */
-const MARKETING_PATHS = ["/god-mode", "/god-mode/tenants"];
+const MARKETING_PATHS = ["/god-mode", "/god-mode/tenants", "/god-mode/sales"];
 
 /** CMO: halaman marketing + kotak masuk permintaan demo dari landing page. */
 const CMO_PATHS = [...MARKETING_PATHS, "/god-mode/permintaan-demo"];
@@ -50,13 +50,14 @@ export function canAccessGodPath(role: PlatformRole, pathname: string): boolean 
 export interface GodNavItem {
   href: string;
   label: string;
-  icon: "dashboard" | "tenants" | "leads" | "team" | "transactions" | "styleguide" | "server";
+  icon: "dashboard" | "tenants" | "leads" | "team" | "transactions" | "styleguide" | "server" | "sales";
 }
 
 const NAV: GodNavItem[] = [
   { href: "/god-mode", label: "Dashboard Summary", icon: "dashboard" },
   { href: "/god-mode/tenants", label: "Daftar Tenant Toko", icon: "tenants" },
   { href: "/god-mode/permintaan-demo", label: "Permintaan Demo", icon: "leads" },
+  { href: "/god-mode/sales", label: "Sales Workspace", icon: "sales" },
   { href: "/god-mode/team", label: "Tim Platform", icon: "team" },
   { href: "/god-mode/transactions", label: "Transaksi Keuangan", icon: "transactions" },
   { href: "/god-mode/server", label: "Server & Storage", icon: "server" },

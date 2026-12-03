@@ -657,3 +657,112 @@ model InquiryLog {
   @@index([createdAt])
   @@map("inquiry_logs")
 }
+
+// ----------------------------------------------------
+// SALES PHASE 1–2: manual inbox, isolated Baileys test sessions
+// ----------------------------------------------------
+model SalesProfile {
+  id             String   @id @default(cuid())
+  // PlatformUser.id or reserved __platform_env__ for the env superadmin.
+  ownerKey       String   @unique @db.VarChar(191)
+  displayName    String   @db.VarChar(150)
+  tone           String   @default("Santai dan sopan") @db.VarChar(300)
+  productGuide   String?  @db.Text
+  pricingGuide   String?  @db.Text
+  paused         Boolean  @default(false)
+  // Phase 2 is test-only; no API can disable this restriction.
+  testOnly       Boolean  @default(true)
+  desiredOnline  Boolean  @default(false)
+  commandVersion Int      @default(0)
+  connection     String   @default("DISCONNECTED") @db.VarChar(30)
+  connectedPhone String?  @unique @db.VarChar(20)
+  qrData         String?  @db.MediumText
+  qrExpiresAt    DateTime?
+  lastError      String?  @db.VarChar(255)
+  heartbeatAt    DateTime?
+  leads          SalesLead[]
+  testContacts   SalesTestContact[]
+  messages       SalesMessage[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  @@map("sales_profiles")
+}
+
+model SalesTestContact {
+  id        String       @id @default(cuid())
+  profileId String
+  profile   SalesProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  phone     String       @db.VarChar(20)
+  name      String       @db.VarChar(150)
+  scenario  String?      @db.Text
+  createdAt DateTime     @default(now())
+  @@unique([profileId, phone])
+  @@map("sales_test_contacts")
+}
+
+model SalesLead {
+  id          String       @id @default(cuid())
+  profileId   String
+  profile     SalesProfile @relation(fields: [profileId], references: [id])
+  name        String       @db.VarChar(150)
+  phone       String       @unique @db.VarChar(20)
+  city        String       @db.VarChar(100)
+  source      String       @db.VarChar(300)
+  stage       String       @default("PROSPECT") @db.VarChar(30)
+  isTest      Boolean      @default(true)
+  optedOut    Boolean      @default(false)
+  mode        String       @default("MANUAL") @db.VarChar(20)
+  needs       String?      @db.Text
+  objection   String?      @db.Text
+  nextAction  String?      @db.VarChar(500)
+  followUpAt  DateTime?
+  messages    SalesMessage[]
+  activities  SalesActivity[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  @@index([profileId, stage, updatedAt])
+  @@map("sales_leads")
+}
+
+model SalesActivity {
+  id        String    @id @default(cuid())
+  leadId    String
+  lead      SalesLead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  actor     String    @db.VarChar(150)
+  kind      String    @db.VarChar(30)
+  text      String    @db.Text
+  createdAt DateTime  @default(now())
+  @@index([leadId, createdAt])
+  @@map("sales_activities")
+}
+
+model SalesMessage {
+  id           String       @id @default(cuid())
+  profileId    String
+  profile      SalesProfile @relation(fields: [profileId], references: [id])
+  leadId       String
+  lead         SalesLead    @relation(fields: [leadId], references: [id])
+  direction    String       @db.VarChar(10)
+  text         String       @db.Text
+  status       String       @default("QUEUED") @db.VarChar(20)
+  clientKey    String       @db.VarChar(100)
+  waMessageId  String?      @db.VarChar(100)
+  // Persist outgoing Baileys payload for recipient decryption retries. Never returned by API.
+  retryPayload String?      @db.MediumText
+  error        String?      @db.VarChar(255)
+  sentAt       DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  @@unique([profileId, clientKey])
+  @@unique([profileId, waMessageId])
+  @@index([status, createdAt])
+  @@index([leadId, createdAt])
+  @@map("sales_messages")
+}
+
+model SalesWorkerLease {
+  id          String   @id @db.VarChar(30)
+  token       String   @db.VarChar(64)
+  heartbeatAt DateTime
+  @@map("sales_worker_leases")
+}
