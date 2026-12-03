@@ -131,6 +131,7 @@ Buat `.env` di server (tidak pernah di-commit). Daftar lengkap ada di [`.env.exa
 | `NEXT_PUBLIC_PLATFORM_ROOT_DOMAIN` | ✅ | `rigspace.id` (dibaca saat build) |
 | `NEXT_PUBLIC_SITE_URL` | ✅ | `https://rigspace.id` |
 | `NEXT_PUBLIC_PLATFORM_GA_ID` | – | GA4 platform; kosong = nonaktif |
+| `PM2_HOME` | – | Lokasi daemon PM2 bila berbeda dari `~/.pm2`, untuk pembacaan daftar proses pada dashboard Superadmin. |
 
 > ⚠️ Kode punya secret cadangan bawaan untuk development. **Di produksi ketiga secret wajib diisi**,
 > kalau tidak siapa pun yang membaca repo bisa memalsukan sesi login.
@@ -283,3 +284,27 @@ karena hasilnya selalu sesuai kondisi server saat itu.
 
 - Harian: `mysqldump` + `rsync` folder `shared/uploads` ke penyimpanan lain (keduanya satu paket).
 - Simpan minimal 7 hari terakhir; uji restore sesekali.
+
+## 8. Dashboard Server & Audit Storage
+
+Menu **God-Mode → Server & Storage** (`/god-mode/server`) tersedia hanya untuk Superadmin. Metrik berasal dari mesin dan proses Node.js yang melayani aplikasi. Di development, angka menunjukkan laptop lokal. Sesudah kode dideploy dan proses aplikasi direstart, angka menunjukkan lingkungan server tersebut.
+
+- CPU mesin adalah rata-rata penggunaan core selama interval pengukuran. CPU proses 100% setara satu core. RAM proses menggunakan RSS, dengan heap JavaScript ditampilkan terpisah.
+- RAM tersedia Linux memakai `/proc/meminfo` (`MemAvailable`). macOS memakai estimasi halaman free + inactive + speculative dari `vm_stat`; metode ditampilkan di kartu. Dalam container, metrik OS bisa mencerminkan host; dashboard ini tidak menggantikan metrik limit cgroup/container.
+- Disk utama memakai `statfs()` pada filesystem direktori aplikasi. Daftar partisi berasal dari `df -kP`; partisi/APFS dapat berbagi kapasitas dan tidak dijumlahkan. Mount upload persisten yang terpisah dapat dilihat pada daftar partisi.
+- Kolektor mulai melalui `src/instrumentation.ts`. Riwayat maksimal 1.440 sampel / 24 jam disimpan dalam RAM per proses dan direset saat restart. Pada cluster PM2, setiap worker memiliki riwayat sendiri; PID dan hostname ditampilkan. Dashboard memperbarui data setiap 30 detik saat tab terlihat; snapshot metrik dicache 10 detik.
+- PM2 hanya dibaca bila socket daemon sudah ada di `${PM2_HOME:-~/.pm2}`. Aplikasi harus berjalan dengan akun OS yang dapat membaca daemon dan memiliki perintah `pm2` di PATH. Hanya nama, status, RAM, CPU, restart, serta uptime yang dikembalikan; environment PM2 tidak dikirim ke browser. Bila PM2 tidak tersedia, metrik proses Rigspace tetap tampil.
+- Ukuran database berasal dari `information_schema.TABLES` untuk `DATABASE()` saat ini, mencakup data + indeks. Ini berbeda dari ukuran file fisik MySQL, binlog, dan backup. Jumlah baris adalah estimasi engine. Akun database perlu dapat membaca metadata tabel miliknya.
+- Aktivitas aplikasi menampilkan jumlah merchant, produk, klik WhatsApp, pembukaan demo, dan permintaan demo dalam 30 hari berjalan. Kunjungan etalase / pengunjung unik tetap dilihat lewat GA4.
+
+Audit storage dijalankan manual melalui tab **Audit Storage** atau CLI berikut. Output JSON dapat diunduh dari dashboard.
+
+```bash
+npm run audit:storage -- /tmp/rigspace-storage-audit.json
+```
+
+Audit membaca semua referensi gambar pada database, termasuk draft, arsip, soft delete, pengaturan SEO, merek, testimoni, serta portofolio. Aset Starter Pack dan referensi literal dalam `src`/`scripts` dilindungi. Manifest JSON di `.upload-backups` melindungi foto yang masih diperlukan untuk rollback. Salin manifest tersebut ke server bila rollback masih digunakan. Bila referensi kode/manifest gagal dibaca, laporan ditandai parsial dan file tanpa referensi dilindungi dari klasifikasi kandidat.
+
+Kandidat tinjau berumur minimal 7 hari dan belum ditemukan referensinya oleh audit. Audit ini membaca data tanpa menghapus file atau merchant. Duplikat memakai SHA-256 untuk file berukuran sama; estimasi deduplikasi dapat bertumpang tindih dengan kategori lain. Ukuran folder adalah ukuran logis file reguler, dengan symlink di dalam folder dilewati. Symlink root `public/uploads` ke penyimpanan persisten didukung. File yang dirujuk beberapa merchant dihitung satu kali secara global; total referensi per merchant bisa tumpang tindih. Folder besar seperti `node_modules` dan `.next` dipindai hanya saat audit manual, bukan setiap refresh dashboard.
+
+Audit memerlukan checkout sumber lengkap sesuai panduan deploy ini. Pembacaan filesystem dilakukan saat runtime dan dikecualikan dari tracing bundler agar upload, cache, serta dependencies tidak ikut disalin sebagai aset route. Cache laporan dan single-flight audit berlaku per proses; cache direset saat restart. Untuk menyimpan hasil lintas restart, unduh JSON atau simpan output CLI ke direktori laporan internal yang di-backup.

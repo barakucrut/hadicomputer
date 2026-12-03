@@ -52,6 +52,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 | Validasi SEO/analitik | `src/lib/store-seo.ts` | |
 | Komponen UI admin | `src/components/admin/ui/*`, `src/components/ui/*` | lihat Bagian 9 |
 | Testimoni pelanggan | `src/lib/testimonials.ts`, `src/components/testimonials-section.tsx`, `/admin/testimoni`, `/testimoni` | input manual admin (tanpa API Google); validasi `validateTestimonial()`, urutan beranda `selectHomeTestimonials()` (maks. 6, unggulan dulu); foto hanya `/uploads`; tampil di semua template via saklar `sections.testimonials`; link "ulasan Google" = `TenantSetting.googleReviewUrl`. **Dilarang** mengisi testimoni karangan untuk toko nyata |
+| Server & Storage | `/god-mode/server`, `src/lib/server-monitor/*`, `src/instrumentation.ts` | Superadmin saja. Metrik mesin/proses/database dan audit media baca-saja. Riwayat disimpan di RAM maksimal 24 jam per proses. Saat menambah field/model penyimpan gambar, tambahkan pemeriksaan referensinya di `storage-audit.ts`, termasuk draft dan soft delete. File kode, Starter Pack, dan manifest rollback diperhitungkan sebelum klasifikasi kandidat. |
 
 ---
 

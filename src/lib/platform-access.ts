@@ -50,7 +50,7 @@ export function canAccessGodPath(role: PlatformRole, pathname: string): boolean 
 export interface GodNavItem {
   href: string;
   label: string;
-  icon: "dashboard" | "tenants" | "leads" | "team" | "transactions" | "styleguide";
+  icon: "dashboard" | "tenants" | "leads" | "team" | "transactions" | "styleguide" | "server";
 }
 
 const NAV: GodNavItem[] = [
@@ -59,6 +59,7 @@ const NAV: GodNavItem[] = [
   { href: "/god-mode/permintaan-demo", label: "Permintaan Demo", icon: "leads" },
   { href: "/god-mode/team", label: "Tim Platform", icon: "team" },
   { href: "/god-mode/transactions", label: "Transaksi Keuangan", icon: "transactions" },
+  { href: "/god-mode/server", label: "Server & Storage", icon: "server" },
   { href: "/god-mode/styleguide", label: "Design Guide", icon: "styleguide" },
 ];
 

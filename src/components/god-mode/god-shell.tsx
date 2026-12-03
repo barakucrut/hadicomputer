@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Inbox, KeyRound, LayoutDashboard, LogOut, Menu, Palette, Receipt, Store, UsersRound, X } from "lucide-react";
+import { Inbox, KeyRound, LayoutDashboard, LogOut, Menu, Palette, Receipt, Server, Store, UsersRound, X } from "lucide-react";
 import { Badge } from "@/components/admin/ui/badge";
 import { Button } from "@/components/admin/ui/button";
 import { ChangePasswordDialog } from "@/components/account/change-password-dialog";
@@ -70,6 +70,7 @@ const ICONS: Record<GodNavItem["icon"], React.ComponentType<{ size?: number }>> 
   team: UsersRound,
   transactions: Receipt,
   styleguide: Palette,
+  server: Server,
 };
 
 export async function godLogout(router: ReturnType<typeof useRouter>) {
