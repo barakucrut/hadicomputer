@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { MessageSquare, RefreshCw } from "lucide-react";
 import { GodPageFrame } from "../god-shell";
+import { ToastProvider } from "@/components/admin/ui/toast";
+import "@/app/admin.css";
 import { Button } from "@/components/admin/ui/button";
 import { Badge } from "@/components/admin/ui/badge";
 import {
@@ -46,7 +48,7 @@ type ProfilesData = {
   self: string;
   workerHeartbeat: string | null;
 };
-export function SalesWorkspace() {
+function SalesWorkspaceContent() {
   const [data, setData] = useState<ProfilesData | null>(null),
     [error, setError] = useState("");
   const [profileId, setProfileId] = useState(""),
@@ -363,5 +365,13 @@ export function SalesWorkspace() {
         )}
       </div>
     </GodPageFrame>
+  );
+}
+
+export function SalesWorkspace() {
+  return (
+    <ToastProvider>
+      <SalesWorkspaceContent />
+    </ToastProvider>
   );
 }

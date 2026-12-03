@@ -97,6 +97,33 @@ test("Sales API: scoped ownership, QR, test-only gate, idempotency, STOP and rea
       pb = await init(b.token);
     await init(cmo.token);
     await init(admin.token);
+    for (const account of [admin, cmo, a]) {
+      const page = await fetch(`${base}/god-mode/sales`, {
+        headers: { Cookie: `${GOD_COOKIE_NAME}=${account.token}` },
+      });
+      const html = await page.text();
+      assert.equal(
+        page.status,
+        200,
+        "Sales page must server-render for each platform role",
+      );
+      assert.ok(html.includes("Sales Workspace"));
+      assert.ok(!html.includes("useToast must be used within a ToastProvider"));
+      assert.ok(!html.includes("Halaman belum bisa ditampilkan"));
+      const stylesheets = [...html.matchAll(/<link[^>]+href="([^"]+)"[^>]*>/g)]
+        .filter((match) => match[0].includes('rel="stylesheet"'))
+        .map((match) => match[1].replaceAll("&amp;", "&"));
+      assert.ok(stylesheets.length > 0, "Page must include stylesheets");
+      const css = await Promise.all(
+        stylesheets.map(async (href) =>
+          (await fetch(new URL(href, base))).text(),
+        ),
+      );
+      assert.ok(
+        css.some((text) => text.includes(".admin-shell-root")),
+        "Admin shell styles must be loaded",
+      );
+    }
     const scoped = await api(cmo.token, "profiles");
     assert.ok(scoped.body.profiles.some((p: { id: string }) => p.id === pa.id));
     assert.ok(
