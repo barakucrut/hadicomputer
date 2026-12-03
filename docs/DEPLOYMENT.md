@@ -3,6 +3,8 @@
 > Panduan memindahkan **kode + database + semua foto/banner** ke server produksi sehingga
 > tampilan di server **persis sama** dengan lokal. Aturan pengembangan tetap di [`AGENTS.md`](../AGENTS.md).
 
+**Direktori aplikasi produksi yang dikonfirmasi: `/var/www/rigspace`.** Jalankan perintah update, build, dan PM2 dari direktori ini. Lokasi `/srv/rigspace/shared` dalam contoh di bawah adalah usulan penyimpanan persisten/backup terpisah, belum dikonfirmasi sebagai lokasi aktual server; periksa symlink `public/uploads` sebelum mengubahnya.
+
 ---
 
 ## 1. Ukuran yang Dipindahkan (diukur 21 November 2026)
@@ -162,7 +164,7 @@ Di GitHub: repo → **Settings → Deploy keys → Add deploy key** → tempel i
 "rigspace server", **jangan centang "Allow write access"**. Private key (`rigspace_deploy` tanpa `.pub`)
 tidak pernah keluar dari server.
 
-Clone memakai alias host di atas: `git clone git@github-rigspace:barakucrut/hadicomputer.git app`.
+Clone pertama memakai alias host di atas: `git clone git@github-rigspace:barakucrut/hadicomputer.git /var/www/rigspace`. Jangan clone ulang bila aplikasi sudah ada.
 
 ---
 
@@ -195,8 +197,11 @@ scp rigspace-db.sql uploads.sha256 user@server:/srv/rigspace/shared/
 ### 5.3 Di server
 
 ```bash
-mkdir -p /srv/rigspace/shared && cd /srv/rigspace
-git clone git@github-rigspace:barakucrut/hadicomputer.git app && cd app && git checkout <branch>
+mkdir -p /srv/rigspace/shared /var/www
+# Hanya untuk deploy pertama bila direktori aplikasi belum ada.
+git clone git@github-rigspace:barakucrut/hadicomputer.git /var/www/rigspace
+cd /var/www/rigspace
+git checkout <branch>
 
 # .env produksi (lihat Bagian 4)
 nano .env
@@ -221,7 +226,7 @@ pm2 start npm --name rigspace -- start && pm2 save
 
 ```bash
 # Semua foto identik (setiap baris harus OK, tidak ada FAILED)
-cd /srv/rigspace/app && sha256sum -c /srv/rigspace/shared/uploads.sha256 | grep -v ': OK$' || echo "SEMUA FOTO IDENTIK"
+cd /var/www/rigspace && sha256sum -c /srv/rigspace/shared/uploads.sha256 | grep -v ': OK$' || echo "SEMUA FOTO IDENTIK"
 find public/uploads/ -type f | wc -l     # 521
 ```
 
@@ -242,7 +247,7 @@ Lalu buka di browser:
 
 ```bash
 # 1) SERVER — amankan foto ke folder persisten SEBELUM pull apa pun
-cd /srv/rigspace/app
+cd /var/www/rigspace
 cp -a public/uploads /srv/rigspace/shared/uploads
 find /srv/rigspace/shared/uploads -type f | wc -l     # >= 521
 
@@ -267,7 +272,7 @@ Setelah live, **jangan menimpa database & foto server dengan data lokal** — da
 lebih baru. Yang dikirim hanya kode + perubahan schema:
 
 ```bash
-cd /srv/rigspace/app
+cd /var/www/rigspace
 mysqldump -u <user> -p hadicomputer > /srv/rigspace/shared/backup-$(date +%F).sql
 git pull
 npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script > /tmp/x.sql

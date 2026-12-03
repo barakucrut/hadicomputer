@@ -251,6 +251,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## 11. Deploy & Produksi
 
+- **Direktori aplikasi produksi: `/var/www/rigspace`** (dikonfirmasi pengguna). Semua contoh update/build dijalankan dari sini. Lokasi backup/upload persisten belum dikonfirmasi; periksa konfigurasi dan symlink server sebelum mengubahnya.
+
 - Panduan lengkap (ukuran data, env, DNS wildcard, langkah pertama & berikutnya, verifikasi): **`docs/DEPLOYMENT.md`**.
 - Deploy pertama = `git clone` lewat **deploy key read-only** (kode + foto `public/uploads` ikut git sekali) + dump database (tidak lewat git) → hasil persis lokal, dibuktikan dengan `sha256sum -c` manifest foto.
 - Setelah live: **jangan menimpa database/foto server dengan data lokal** — hanya kode + SQL schema yang sudah dibaca (`migrate diff` terhadap DB server), selalu didahului backup.
