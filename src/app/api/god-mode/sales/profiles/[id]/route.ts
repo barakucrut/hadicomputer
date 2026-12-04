@@ -1,3 +1,4 @@
+import { findAiModel } from "@/lib/sales/ai/models";
 import { authorizePlatform } from "@/lib/god-auth";
 import { ALL_PLATFORM_ROLES } from "@/lib/platform-access";
 import { prisma } from "@/lib/db";
@@ -59,6 +60,8 @@ export async function PATCH(request: Request, context: Context) {
       true,
     );
     const b = objectInput(await readBody(request));
+    if (b.aiModel !== undefined && !findAiModel(b.aiModel))
+      throw new SalesError("Model AI tidak dikenal.");
     if (b.action === "connect" || b.action === "disconnect") {
       await prisma.$transaction(async (tx) => {
         await tx.salesProfile.update({
@@ -86,6 +89,7 @@ export async function PATCH(request: Request, context: Context) {
         await tx.salesProfile.update({
           where: { id: p.id },
           data: {
+            ...(b.aiModel !== undefined ? { aiModel: String(b.aiModel) } : {}),
             ...(b.displayName !== undefined
               ? {
                   displayName: inputText(

@@ -14,6 +14,7 @@ export const PROFILE_SELECT = {
   ownerKey: true,
   displayName: true,
   tone: true,
+  aiModel: true,
   productGuide: true,
   pricingGuide: true,
   paused: true,

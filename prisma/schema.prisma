@@ -671,6 +671,8 @@ model SalesProfile {
   pricingGuide   String?  @db.Text
   paused         Boolean  @default(false)
   // Phase 2 is test-only; no API can disable this restriction.
+  aiModel        String   @default("gpt-6-luna") @db.VarChar(100)
+  aiRuns         SalesAiRun[]
   testOnly       Boolean  @default(true)
   desiredOnline  Boolean  @default(false)
   commandVersion Int      @default(0)
@@ -717,6 +719,7 @@ model SalesLead {
   nextAction  String?      @db.VarChar(500)
   followUpAt  DateTime?
   messages    SalesMessage[]
+  aiRuns      SalesAiRun[]
   activities  SalesActivity[]
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
@@ -765,4 +768,38 @@ model SalesWorkerLease {
   token       String   @db.VarChar(64)
   heartbeatAt DateTime
   @@map("sales_worker_leases")
+}
+
+model SalesAiRun {
+  id                  String       @id @default(cuid())
+  profileId           String
+  profile             SalesProfile @relation(fields: [profileId], references: [id])
+  leadId              String?
+  lead                SalesLead?   @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  clientKey           String       @db.VarChar(100)
+  mode                String       @db.VarChar(10)
+  scenarioId          String?      @db.VarChar(50)
+  model               String       @db.VarChar(100)
+  provider            String       @db.VarChar(20)
+  status              String       @default("RUNNING") @db.VarChar(20)
+  contextHash         String       @db.VarChar(64)
+  pricingSnapshot     Json
+  output              Json?
+  inputTokens         Int?
+  outputTokens        Int?
+  cachedTokens        Int?
+  reservedMicroUsd    Int
+  estimatedMicroUsd   Int?
+  durationMs          Int?
+  error               String?      @db.VarChar(255)
+  ratings             Json?
+  reviewNote          String?      @db.VarChar(1000)
+  reviewedBy          String?      @db.VarChar(150)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+  @@unique([profileId, clientKey])
+  @@index([profileId, createdAt])
+  @@index([createdAt, status])
+  @@index([leadId])
+  @@map("sales_ai_runs")
 }

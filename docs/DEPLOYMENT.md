@@ -376,3 +376,57 @@ Pesan antre lebih dari 2 menit gagal dan perlu ditinjau; tidak dikirim diam-diam
 Backup **database + direktori sesi** diperlukan untuk pemulihan sales. Sesi berisi kredensial WhatsApp: batasi akses pemilik, jangan commit, jangan tampilkan dalam audit file publik, dan simpan backup secara privat. Retry payload pesan keluar tersimpan di database untuk mendukung permintaan dekripsi ulang maksimal 24 jam; transkrip dipertahankan, tidak ada penghapusan otomatis data sales.
 
 Verifikasi pengembang: `npm test` untuk logika murni; `npm run test:sales-api` hanya terhadap API/database lokal dengan worker dihentikan. Tes integrasi membuat dan membersihkan fixture-nya sendiri, memakai transport palsu, dan tidak menghubungi WhatsApp. `SALES_WORKER_ENABLED=1 npm run sales:worker -- --once` menjalankan satu siklus worker; lakukan hanya saat tidak ada permintaan koneksi/pesan nyata yang menunggu.
+
+## 10. AI Pendamping & Lab OpenAI/Claude (fase 3)
+
+Fase ini menghasilkan draf yang dipilih dan dikirim manual oleh marketing. Tidak ada autosend, perubahan mode worker, atau pengiriman transkrip di latar belakang. Lab memakai lima transkrip sintetis; draf inbox hanya untuk prospek uji berizin yang aktif. API memakai izin pemilik/Superadmin; CMO dapat membaca hasil tim tetapi tidak membebankan request/menilai atas nama anggota.
+
+Setelah backup dan pull kode di `/var/www/rigspace`, baca dan terapkan **sekali** perubahan berikut (jangan ulang SQL fase 1–2):
+
+```bash
+cat docs/deploy/sql/2026-12-04-01-sales-ai-copilot.sql
+npx prisma db execute --file docs/deploy/sql/2026-12-04-01-sales-ai-copilot.sql
+```
+
+Jika kolom/tabel sudah ada, gunakan prosedur `migrate diff` Bagian 6 dan baca hasilnya; jangan hapus tabel. SQL menambah pilihan model profil dan tabel `sales_ai_runs`, tanpa mengubah transkrip atau akun yang ada.
+
+Isi API keys pada `.env` **server**, lewat editor privat. Jangan kirim key di chat, browser, repository, atau tangkapan layar:
+
+```dotenv
+OPENAI_API_KEY=
+ANTHROPIC_API_KEY=
+SALES_AI_PROFILE_DAILY_USD=0.25
+SALES_AI_GLOBAL_DAILY_USD=2
+```
+
+| Variabel | Keterangan |
+|---|---|
+| `OPENAI_API_KEY` | API key OpenAI; kosong menonaktifkan provider. Bukan token sesi ChatGPT. |
+| `ANTHROPIC_API_KEY` | API key Claude Platform; kosong menonaktifkan provider. Bukan token login/subscription Claude Code. |
+| `SALES_AI_PROFILE_DAILY_USD` | Batas **estimasi** per profil per hari UTC, default 0,25 USD, maksimum konfigurasi 20 USD. Harus positif. |
+| `SALES_AI_GLOBAL_DAILY_USD` | Batas **estimasi** seluruh aplikasi per hari UTC, default 2 USD, maksimum konfigurasi 100 USD. Harus positif. |
+
+Kemudian:
+
+```bash
+npm ci --include=dev
+npm run build
+# Hanya setelah build berhasil:
+pm2 restart rigspace --update-env
+```
+
+Tidak perlu kredensial provider di worker Baileys. Next.js membaca key hanya di server. Request ke endpoint resmi tetap (OpenAI Responses dan Anthropic Messages), tanpa tool/web search, tanpa retry/fallback otomatis, timeout 40 detik, maksimum 1.200 output token. Error upstream disanitasi. Key hanya ditampilkan sebagai status tersedia/belum diatur. Key yang tersedia belum berarti saldo dan akses modelnya sudah valid.
+
+Registry model & tarif: `src/lib/sales/ai/models.ts`, snapshot model-card 4 Desember 2026. Kandidat hemat `gpt-6-luna` dan `claude-haiku-5-5`; pembanding `gpt-6.1-terra` dan `claude-sonnet-5-5`. Ketersediaan bergantung akun provider. Biaya dicatat dari usage input/output aktual (termasuk reasoning jika provider menghitungnya), dihitung dengan tarif referensi standar tanpa diskon cache. Ini **estimasi, bukan invoice atau tarif tetap per chat**, tidak mencakup pajak/kurs/WhatsApp. Token cache dilaporkan terpisah; konteks dibatasi di bawah ambang long-context pada model yang dipilih. Periksa sumber model-card sebelum memperbarui registry; hasil menyimpan snapshot tarif masing-masing.
+
+Budget memakai reservasi konservatif sebelum request, transaksi serializable, maksimal satu request aktif per profil dan empat global. Request gagal/putus/UNKNOWN menahan reservasi sampai reset UTC agar percobaan ulang tidak menghabiskan biaya tanpa batas. UI mempertahankan ID request saat respons jaringan gagal; tidak mencoba ulang otomatis. RUNNING lebih dari 2 menit ditampilkan UNKNOWN. Request baru tetap memerlukan tindakan pengguna. Biaya invoice provider bisa berbeda dari estimasi lokal, sehingga batas ini bukan pengganti spend limit provider.
+
+Alur uji:
+
+1. Isi panduan produk, harga, dan gaya marketing di WhatsApp & Pengaturan. Panduan kosong berarti AI harus mengakui informasi belum diketahui, tidak mengarang nominal.
+2. Buka **Lab AI**, pilih dua model hemat, jalankan satu skenario atau semua lima. Ini panggilan API berbayar saat key sudah diatur. Tidak mengirim WhatsApp.
+3. Nilai lima kriteria 1–5. Ringkasan rekomendasi membutuhkan setidaknya tiga skenario berpasangan dengan konteks sama per model, kualitas rata-rata ≥4, akurasi ≥4, tanpa kriteria <3. Cakupan kasus harus seimbang; barulah model memenuhi ambang dipilih menurut biaya rata-rata terendah. Tidak ada pemenang otomatis hanya karena tarif murah. Nilai manusia bersifat penilaian sampel, bukan bukti konversi penjualan.
+4. Simpan model rekomendasi jika cocok. Di inbox, pilih model dan minta draf dari maksimal 16 pesan terbaru. Nomor/email/URL disamarkan secara dasar, tetapi teks mungkin tetap mengandung nama/data lain; operator harus meninjau data yang dikirim. Skenario rahasia `SalesTestContact.scenario` tidak pernah dibaca oleh builder konteks.
+5. **Gunakan Draf** memeriksa konteks terkini, hanya mengisi composer. Pesan baru, perubahan panduan, atau prospek STOP membuat draf lama tidak dapat diterapkan. Marketing tetap meninjau dan menekan Kirim. Saran HANDOFF/STOP tidak dapat diterapkan sebagai balasan siap kirim.
+
+Hasil, ringkasan, nilai, token, waktu respons dan estimasi biaya tersimpan di database; API menampilkan 100 hasil terakhir per profil dan total biaya terukur per model pada prospek. Tidak menyimpan API key maupun penalaran internal model. Tidak ada penilaian otomatis atau pemilihan pemenang sebelum data uji dan review tersedia. Pengujian pengembang memakai provider simulasi; pengujian live membutuhkan API key pengguna yang sudah dikonfigurasi.

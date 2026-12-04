@@ -31,6 +31,7 @@ import {
 } from "@/components/admin/ui/table";
 import { AdminPagination } from "@/components/admin/ui/pagination";
 import { STAGES, connectionFresh } from "@/lib/sales/model";
+import { AiPanel } from "./ai-panel";
 import { ConnectionPanel } from "./connection-panel";
 import { LeadForm } from "./lead-form";
 import { SalesInbox } from "./inbox";
@@ -143,7 +144,7 @@ function SalesWorkspaceContent() {
               ? "Worker aktif"
               : "Worker belum aktif"}
           </Badge>
-          <Badge variant="secondary">AI belum aktif</Badge>
+          <Badge variant="secondary">AI pendamping · kirim manual</Badge>
         </div>
         {error && (
           <p role="alert" className="text-sm text-red-600">
@@ -159,6 +160,7 @@ function SalesWorkspaceContent() {
             <Tabs value={tab} onValueChange={setTab}>
               <TabsList>
                 <TabsTrigger value="prospects">Prospek & Inbox</TabsTrigger>
+                <TabsTrigger value="ai">Lab AI</TabsTrigger>
                 <TabsTrigger value="settings">
                   WhatsApp & Pengaturan
                 </TabsTrigger>
@@ -316,6 +318,25 @@ function SalesWorkspaceContent() {
                     </CardContent>
                   </Card>
                 )}
+              </TabsContent>
+              <TabsContent value="ai">
+                <div className="mb-4 max-w-md">
+                  <label htmlFor="ai-profile" className="mb-2 block text-xs">
+                    Profil marketing
+                  </label>
+                  <Select
+                    id="ai-profile"
+                    value={profileId}
+                    onChange={(e) => setProfileId(e.target.value)}
+                  >
+                    {data.profiles.map((p) => (
+                      <option value={p.id} key={p.id}>
+                        {p.displayName}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+                {profile && <AiPanel key={profile.id} profile={profile} />}
               </TabsContent>
               <TabsContent value="settings">
                 <div className="mb-4 max-w-md">

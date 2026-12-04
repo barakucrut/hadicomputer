@@ -3,6 +3,7 @@ export interface SalesProfileView {
   ownerKey: string;
   displayName: string;
   tone: string;
+  aiModel: string;
   productGuide: string | null;
   pricingGuide: string | null;
   paused: boolean;

@@ -12,6 +12,7 @@ import {
 import { useToast } from "@/components/admin/ui/toast";
 import { ConfirmDialog } from "@/components/admin/ui/confirm-dialog";
 import { connectionFresh, MESSAGE_LABELS } from "@/lib/sales/model";
+import { AiPanel } from "./ai-panel";
 import { Field, TextArea } from "./fields";
 import {
   salesApi,
@@ -342,6 +343,22 @@ export function SalesInbox({
         </CardContent>
       </Card>
       <div className="space-y-4 min-w-0">
+        {profile && (
+          <AiPanel
+            profile={profile}
+            leadId={leadId}
+            onApply={
+              controllable
+                ? (draft) => {
+                    setText(draft);
+                    keyRef.current = null;
+                    setSendingUncertain(false);
+                  }
+                : undefined
+            }
+          />
+        )}
+
         <Card>
           <CardHeader>
             <CardTitle>Konteks Prospek</CardTitle>
